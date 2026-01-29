@@ -3,7 +3,7 @@ stages:
   - deploy
 deploy:
   stage: deploy
-  script::
+  script:
     - eval $(ssh-agent -s)
     - echo "$IDENTITY_KEY" | tr -d '\r' | ssh-add - > /dev/null
     - mkdir -p ~/.ssh && chmod 700 ~/.ssh
