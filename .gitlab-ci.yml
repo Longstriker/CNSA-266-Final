@@ -1,0 +1,11 @@
+image: kroniak/ssh-client:latest
+stages:
+  - deploy
+deploy:
+  stage: deploy
+  script::
+    - eval $(ssh-agent -s)
+    - echo "$IDENTITY_KEY" | tr -d '\r' | ssh-add - > /dev/null
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - ssh-keyscan -H debian-nhines.cnsalab.net >> ~/.ssh/known_hosts
+    - ssh nhines@debian-nhines.cnsalab.net find .
