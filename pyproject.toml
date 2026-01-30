@@ -12,14 +12,15 @@ authors = [
 
 dependencies = [
   "discord.py",
+  "dotenv",
 ]
 
 [project.scripts]
-rwc = "StrikerBot:init"
+ssbot-start = "strikerbot.ss:start"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["StrikerBot"]
+packages = ["strikerbot"]
