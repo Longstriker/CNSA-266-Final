@@ -45,7 +45,7 @@ async def userinfo(ctx, member: discord.Member = None):
     member = member or ctx.author
 
     embed = discord.Embed(
-        title=f"User Info - {member.name}",
+        title=f"User Info - {member.display_name}",
         color=discord.Color.blue()
     )
 
