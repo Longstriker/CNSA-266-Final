@@ -9,4 +9,3 @@ deploy:
     - mkdir -p ~/.ssh && chmod 700 ~/.ssh
     - ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts
     - ssh $DEPLOY_USER@$DEPLOY_HOST echo "$DISCORD_BOT_TOKEN" > /home/cicd/.env"
-    - scp deploy.sh $DEPLOY_USER@$DEPLOY_HOST:~/
