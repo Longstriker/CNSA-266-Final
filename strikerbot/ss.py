@@ -12,7 +12,7 @@ bot = commands.Bot(command_prefix='!', intents=intents)
 @bot.event
 async def on_ready():
     print(f'{bot.user} has connected!')
-    print(f'Boy is in {len(bot.guilds)} server(s)')
+    print(f'Striker Bot is in {len(bot.guilds)} server(s)')
 
     await bot.change_presence(
         activity=discord.Game(name="Strikers Bot")
@@ -61,5 +61,5 @@ async def userinfo(ctx, member: discord.Member = None):
 def start():
     load_dotenv()
     TOKEN = os.getenv('DISCORD_BOT_TOKEN')
-
+    
     bot.run(TOKEN)
