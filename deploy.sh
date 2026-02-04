@@ -59,6 +59,5 @@ fi
 pip install -e .
 
 sudo mv /home/cicd/.env $DEPLOY_DIR/strikerbot/
-sudo rm -rf /home/cicd/.env
 
 configure_system_service
