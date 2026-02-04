@@ -7,7 +7,7 @@ function install_prereqs {
 }
 
 function clone_repo {
-    sudo git clone https://gitlab.cnsalab.net/nhines/cnsa-266-final.git $DEPLOY_DIR
+    sudo git clone git@gitlab.cnsalab.net:nhines/cnsa-266-final.git $DEPLOY_DIR
     sudo python3 -m venv $DEPLOY_DIR/venv
     sudo chown -R cicd:users $DEPLOY_DIR
 }
