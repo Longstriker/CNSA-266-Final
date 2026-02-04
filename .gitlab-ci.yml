@@ -10,5 +10,4 @@ deploy:
     - ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts
     - ssh $DEPLOY_USER@$DEPLOY_HOST echo $DISCORD_BOT_TOKEN > .env
     - scp deploy.sh $DEPLOY_USER@$DEPLOY_HOST:~/
-    - ssh $DEPLOY_USER@$DEPLOY_HOST sudo ./deploy.sh
-    - ssh $DEPLOY_USER@$DEPLOY_HOST sudo rm .env
+    - scp * $DEPLOY_USER@$DEPLOY_HOST:~/dump
