@@ -1,3 +1,4 @@
+image: kroniak/ssh-client:latest
 stages:
   - deploy
 deploy:
