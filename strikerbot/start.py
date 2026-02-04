@@ -1,7 +1,9 @@
+import asyncio
 import discord
 from discord.ext import commands
-import os
 from dotenv import load_dotenv
+import os
+from pathlib import Path
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -9,57 +11,34 @@ intents.members = True
 
 bot = commands.Bot(command_prefix='!', intents=intents)
 
+async def load_cogs():
+    base_path = Path(__file__).parent
+    cogs_path = base_path / 'cogs'
+
+    if not cogs_path.exists():
+        print(f'Warning: Cogs Directory not found at {cogs_path}')
+        return
+    
+
+    for filename in os.listdir(cogs_path):
+        if filename.endswith('.py') and filename != '__init__.py':
+            await bot.load_extension(f'strikerbot.cogs.{filename[:-3]}')
+            print(f'Loaded {filename}')
+
 @bot.event
 async def on_ready():
     print(f'{bot.user} has connected!')
-    print(f'Striker Bot is in {len(bot.guilds)} server(s)')
-
-    await bot.change_presence(
-        activity=discord.Game(name="v0.0.1")
-    )
-
-@bot.event
-async def on_member_join(member):
-    channel = member.guild.system_channel
-    if channel:
-        await channel.send(f'Welcome to the server, {member.mention}!')
+    print(f'Striker bot is current in {len(bot.guilds)} server')
+    await bot.change_presence(activity=discord.Game(name="v0.0.1"), status="dnd")
 
 
-@bot.event
-async def on_message(message):
-    if message.author == bot.user:
-        return  
-    
-    if message.content.lower() == 'hello':
-        await message.channel.send(f'Hello {message.author.mention}!')
-
-    await bot.process_commands(message)
-
-@bot.command(name='ping', help='Check bot latency')
-async def ping(ctx):
-    latency = round(bot.latency * 1000)
-    await ctx.send(f'Latency {latency}ms')
-
-@bot.command(name='userinfo', help='Get information about a user')
-async def userinfo(ctx, member: discord.Member = None):
-    member = member or ctx.author
-
-    embed = discord.Embed(
-        title=f"User Info - {member.display_name}",
-        color=discord.Color.blue()
-    )
-
-    embed.set_thumbnail(url=member.display_avatar.url)
-    embed.add_field(name="Username", value=str(member), inline=True)
-    embed.add_field(name="ID", value=member.id, inline=True)
-    embed.add_field(name="Joined Server", value=member.joined_at.strftime("%Y-%m-%d"), inline=True)
-    embed.add_field(name="Account Created", value=member.created_at.strftime("%Y-%m-%d"), inline=True)
-
-    await ctx.send(embed=embed)
-
-
-def bot_run():
+async def main():
     load_dotenv()
     TOKEN = os.getenv('DISCORD_BOT_TOKEN')
     
-    bot.run(TOKEN)
+    async with bot:
+        await load_cogs()
+        await bot.start(TOKEN)
+
+def bot_run():
+    asyncio.run(main())
