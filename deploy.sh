@@ -51,12 +51,14 @@ then
     cd $DEPLOY_DIR
 else 
     cd $DEPLOY_DIR
+    sudo rm -rf $DEPLOY_DIR/strikerbot/.env
     git pull origin main
 fi
 
 . ./venv/bin/activate
 pip install -e .
 
-sudo mv ~/.env $DEPLOY_DIR/strikerbot/
+sudo mv /home/cicd/.env $DEPLOY_DIR/strikerbot/
+sudo rm -rf /home/cicd/.env
 
 configure_system_service
