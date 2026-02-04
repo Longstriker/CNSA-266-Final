@@ -3,14 +3,16 @@
 ## 2026-01-29 - 2 Hours
 
 - Setup Discord Application & Bot
-    - Invited it to my server
+  - Invited it to my server
 
 - Initial Discord.py bot
-    - Can say "Hello"
-    - Embed testing
-    - Ping command
+  - Can say "Hello"
+  - Embed testing
+  - Ping command
 
-## 2026-02-04 - 2 Hours
+## 2026-02-04 - 2.5 Hours
 
 - Setup CI/CD
-    - Upon commit or merge to main it will automatically deploy the bot to my debian server
+  - Upon commit or merge to main it will automatically deploy the bot to my debian server
+
+- Broke files into 'Cogs' for better modularity
