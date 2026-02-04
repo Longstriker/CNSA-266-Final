@@ -45,7 +45,7 @@ EOF
 install_prereqs
 configure_logs
 
-if [ ! -d $DEPLOY_DIR]
+if [ ! -d $DEPLOY_DIR ]
 then
     clone_repo
     cd $DEPLOY_DIR
