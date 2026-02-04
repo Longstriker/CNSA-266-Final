@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.scripts]
-striker-start = "strikerbot.ss:start"
+strikerbot = "strikerbot.ss:start"
 
 [build-system]
 requires = ["hatchling"]
