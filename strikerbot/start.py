@@ -15,7 +15,7 @@ async def on_ready():
     print(f'Striker Bot is in {len(bot.guilds)} server(s)')
 
     await bot.change_presence(
-        activity=discord.Game(name="Bot testing! :)")
+        activity=discord.Game(name="v0.0.1")
     )
 
 @bot.event
@@ -58,7 +58,7 @@ async def userinfo(ctx, member: discord.Member = None):
     await ctx.send(embed=embed)
 
 
-def start():
+def bot_run():
     load_dotenv()
     TOKEN = os.getenv('DISCORD_BOT_TOKEN')
     
