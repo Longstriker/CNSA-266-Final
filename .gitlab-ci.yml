@@ -8,4 +8,6 @@ deploy:
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
     - mkdir -p ~/.ssh && chmod 700 ~/.ssh
     - ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts
-    - scp $ENV_FILE $DEPLOY_USER@$DEPLOY_HOST:/home/cicd/.env
+    - scp $ENV_FILE $DEPLOY_USER@$DEPLOY_HOST:~/
+    - scp deploy.sh $DEPLOY_USER@$DEPLOY_HOST:~/
+    - ssh $DEPLOY_USER@$DEPLOY_HOST "sudo chmod 700 deploy.sh && sudo ./deploy.sh"
