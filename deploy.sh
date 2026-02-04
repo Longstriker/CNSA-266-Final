@@ -37,7 +37,7 @@ ReadWritePaths=/var/log/strikerbot
 [Install]
 WantedBy=multi-user.target
 EOF
-    sudo ln -s /lib/systemd/system/strikerbot /etc/systemd/system/strikerbot
+    sudo ln -sf /lib/systemd/system/strikerbot /etc/systemd/system/strikerbot
     sudo systemctl daemon-reload
     sudo systemctl restart strikerbot
 }

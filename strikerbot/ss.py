@@ -15,7 +15,7 @@ async def on_ready():
     print(f'Striker Bot is in {len(bot.guilds)} server(s)')
 
     await bot.change_presence(
-        activity=discord.Game(name="Strikers Bot")
+        activity=discord.Game(name="Bot testing! :)")
     )
 
 @bot.event
