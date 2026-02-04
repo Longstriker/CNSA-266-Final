@@ -8,4 +8,4 @@ deploy:
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
     - mkdir -p ~/.ssh && chmod 700 ~/.ssh
     - ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts
-    - ssh $DEPLOY_USER@$DEPLOY_HOST echo "$DISCORD_BOT_TOKEN" > /home/cicd/.env
+    - scp $ENV_FILE $DEPLOY_USER@$DEPLOY_HOST:/home/cicd/.env
