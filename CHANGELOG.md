@@ -10,7 +10,7 @@
   - Embed testing
   - Ping command
 
-## 2026-02-04 - 2.5 Hours
+## 2026-02-04 - 6 Hours
 
 - Setup CI/CD
   - Upon commit or merge to main it will automatically deploy the bot to my debian server
@@ -19,4 +19,6 @@
 
 - Added Moderation Commands
   - Kick
-  - Ban
+  - Ban / Unban
+  - Purge Messages
+  - Timeout / Untimeout
