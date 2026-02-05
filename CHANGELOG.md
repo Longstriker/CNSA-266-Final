@@ -16,3 +16,7 @@
   - Upon commit or merge to main it will automatically deploy the bot to my debian server
 
 - Broke files into 'Cogs' for better modularity
+
+- Added Moderation Commands
+  - Kick
+  - Ban
