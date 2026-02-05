@@ -19,16 +19,27 @@ async def load_cogs():
         print(f'Warning: Cogs Directory not found at {cogs_path}')
         return
     
+    await load_cogs_from_directory(cogs_path, 'strikerbot.cogs')
+    
 
-    for filename in os.listdir(cogs_path):
-        if filename.endswith('.py') and filename != '__init__.py':
-            await bot.load_extension(f'strikerbot.cogs.{filename[:-3]}')
-            print(f'Loaded {filename}')
+async def load_cogs_from_directory(directory: Path, module_prefix: str):
+    for item in directory.iterdir():
+        if item.is_file() and item.suffix == '.py' and item.name != '__init__.py':
+            module_name = f'{module_prefix}.{item.stem}'
+            try:
+                await bot.load_extension(module_name)
+                print(f'Loaded {module_name}')
+            except Exception as e:
+                print(f'Failed to load {module_name}: {e}')
+        
+        elif item.is_dir() and not item.name.startswith('_'):
+            sub_module_prefix = f'{module_prefix}.{item.name}'
+            await load_cogs_from_directory(item, sub_module_prefix)
 
 @bot.event
 async def on_ready():
     print(f'{bot.user} has connected!')
-    await bot.change_presence(activity=discord.Game(name="v0.0.2"), status="dnd")
+    await bot.change_presence(activity=discord.Game(name="v0.0.5 Now with Commands!"), status="dnd")
 
 
 async def main():
