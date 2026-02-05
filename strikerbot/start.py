@@ -28,7 +28,6 @@ async def load_cogs():
 @bot.event
 async def on_ready():
     print(f'{bot.user} has connected!')
-    print(f'Striker bot is current in {len(bot.guilds)} server')
     await bot.change_presence(activity=discord.Game(name="v0.0.2"), status="dnd")
 
 
