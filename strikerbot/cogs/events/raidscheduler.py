@@ -277,6 +277,12 @@ class RaidScheduler(commands.Cog):
 
         self.raids[raid_id] = raid_data
         self.save_raids()
+    
+    @create_raid.error
+    async def create_raid_error(self, ctx, error):
+        if isinstance(error, commands.BadArgument) or isinstance(error, commands.MissingRequiredArgument):
+            await ctx.message.delete(delay=1)
+            await ctx.reply("Invalid arguments. Usage `!createraid [Trial | PvP] [cyrodiil | vTrial] [DATE (MM/DD/YYYY)] [TIME [HH:SS]] [# TANKS] [# HEALERS] [# DPS]") 
 
     async def update_raid_message(self, raid_id: str, raid_data: dict):
         try:
