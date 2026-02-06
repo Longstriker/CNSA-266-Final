@@ -147,7 +147,6 @@ class RaidScheduler(commands.Cog):
 
         embed = discord.Embed(
             title=f"{raid_data['type']}: {activity}",
-            description=raid_data.get('description', 'No description provided'),
             color=color,
             timestamp=date_time
         )
@@ -261,7 +260,6 @@ class RaidScheduler(commands.Cog):
             'max_players': max_players,
             'signups': {},
             'reserves': [],
-            'description': '',
             'channel_id': str(ctx.channel.id),
             'message_id': None
         }
@@ -279,27 +277,6 @@ class RaidScheduler(commands.Cog):
 
         self.raids[raid_id] = raid_data
         self.save_raids()
-
-    @commands.command(name='setdescription', help='Set raid description')
-    async def set_description(self, ctx, raid_id: str, *, description: str):
-        await ctx.message.delete(delay=1)
-
-        if raid_id not in self.raids:
-            await ctx.reply(f"Raid `{raid_id}` not found")
-            return
-    
-        raid_data = self.raids[raid_id]
-
-        if str(ctx.author.id) != raid_data['leader_id']:
-            await ctx.reply(f"Only the raid leader can modify the description", delete_after=5)
-            return
-        
-        raid_data['description'] = description
-        self.save_raids()
-
-        await self.update_raid_message(raid_id, raid_data)
-
-        await ctx.reply(f'Description updated for `{raid_id}`!', delete_after=5)
 
     async def update_raid_message(self, raid_id: str, raid_data: dict):
         try:
