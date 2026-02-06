@@ -280,8 +280,6 @@ class RaidScheduler(commands.Cog):
         self.raids[raid_id] = raid_data
         self.save_raids()
 
-        await ctx.reply(f'Raid Created! ID: `{raid_id}`', delete_after=5)
-
     @commands.command(name='setdescription', help='Set raid description')
     async def set_description(self, ctx, raid_id: str, *, description: str):
         await ctx.message.delete(delay=1)
