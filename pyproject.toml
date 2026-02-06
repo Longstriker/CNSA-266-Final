@@ -1,6 +1,6 @@
 [project]
 name = "StrikerBot"
-version = "0.1.1"
+version = "0.1.2"
 description = "StrikerBot - Discord Event Planner and Moderator Bot"
 readme = "README.md"
 license = "MIT"
