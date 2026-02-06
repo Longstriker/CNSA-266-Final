@@ -7,7 +7,7 @@ class Purge(commands.Cog):
     @commands.command(name='purge', help='Deletes varying number of messages')
     @commands.has_permissions(manage_messages=True)
     async def purge(self, ctx, amount: int = 5):
-        ctx.message.delete(delay=1)
+        await ctx.message.delete(delay=1)
         
         if amount <= 0:
             reply = await ctx.reply("Please specify a number greater than 0.", delete_after=5)
