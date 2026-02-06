@@ -6,10 +6,17 @@ import os
 from pathlib import Path
 
 intents = discord.Intents.default()
-intents.message_content = True
 intents.members = True
+intents.message_content = True
 
-bot = commands.Bot(command_prefix='!', intents=intents)
+bot = commands.Bot(
+    command_prefix="!",
+    intents=intents,
+    partials=[
+        discord.PartialMessage,
+        discord.PartialEmoji
+    ]
+)
 
 async def load_cogs():
     base_path = Path(__file__).parent
