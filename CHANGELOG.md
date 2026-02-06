@@ -22,3 +22,8 @@
   - Ban / Unban
   - Purge Messages
   - Timeout / Untimeout
+
+## 2026-02-05 - 4 Hours
+
+- Inital Raid Scheduler
+  - Currently can do preplanned comps of varying number of tanks / dps / healers
