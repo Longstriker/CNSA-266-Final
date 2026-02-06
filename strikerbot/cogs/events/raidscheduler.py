@@ -1,4 +1,5 @@
 import discord
+from discord import NotFound
 from discord.ext import commands
 from datetime import datetime
 import json
@@ -28,6 +29,99 @@ class RaidScheduler(commands.Cog):
         self.data_dir.mkdir(exist_ok=True)
         self.raids_file = self.data_dir / 'raids.json'
         self.raids = self.load_raids()
+        self._reactions_restored = False
+
+    @commands.Cog.listener()
+    async def on_ready(self):
+        if self._reactions_restored:
+            return
+
+        self._reactions_restored = True
+        
+        print("Syncing existing raids and reactions...")
+        restored_count = 0
+
+        for raid_id, raid_data in self.raids.items():
+            try:
+                channel_id = raid_data.get('channel_id')
+                message_id = raid_data.get('message_id')
+
+                if not channel_id or not message_id:
+                    continue
+
+                channel = self.bot.get_channel(int(channel_id))
+                if not channel:
+                    continue
+
+                message = await channel.fetch_message(int(message_id))
+
+                synced_signups = {}
+                canceled_users = set()
+                
+                emoji_to_role = {
+                    self.ESO_ROLES['Tank']: 'Tank',
+                    self.ESO_ROLES['Healer']: 'Healer',
+                    self.ESO_ROLES['DPS']: 'DPS',
+                    self.ESO_ROLES['Flex']: 'Flex',
+                }
+
+
+                for reaction in message.reactions:
+                    emoji_id = reaction.emoji.id if hasattr(reaction.emoji, 'id') else None
+
+                    if emoji_id == self.ESO_ROLES['Cancel']:
+                        async for user in reaction.users():
+                            if not user.bot:
+                                canceled_users.add(str(user.id))
+                    
+                    elif emoji_id in emoji_to_role:
+                        role = emoji_to_role[emoji_id]
+                        async for user in reaction.users():
+                            if not user.bot:
+                                user_id = str(user.id)
+                                if user_id not in canceled_users:
+                                    if user_id in synced_signups:
+                                        print(f"warning: User {user_id} has multiple roles in raid {raid_id}; overwrting with {role}")
+                                    synced_signups[user_id] = role
+
+                if synced_signups != raid_data.get('signups', {}):
+                    raid_data['signups'] = synced_signups
+                    self.save_raids()
+                    await self.update_raid_message(raid_id, raid_data)
+                    print(f"Synced {len(synced_signups)} signups(s) for raid {raid_id}")
+                
+
+                await message.clear_reactions()
+
+                tank_emoji = self.bot.get_emoji(self.ESO_ROLES['Tank'])
+                healer_emoji = self.bot.get_emoji(self.ESO_ROLES['Healer'])
+                dps_emoji = self.bot.get_emoji(self.ESO_ROLES['DPS'])
+                flex_emoji = self.bot.get_emoji(self.ESO_ROLES['Flex'])
+                cancel_emoji = self.bot.get_emoji(self.ESO_ROLES['Cancel'])
+                    
+                if tank_emoji:
+                    await message.add_reaction(tank_emoji)
+                if healer_emoji:
+                    await message.add_reaction(healer_emoji)
+                if dps_emoji:
+                    await message.add_reaction(dps_emoji)
+                if flex_emoji:
+                    await message.add_reaction(flex_emoji)
+                if cancel_emoji:
+                    await message.add_reaction(cancel_emoji)
+                    
+                restored_count += 1
+
+            except Exception as e:
+                print(f"Could not restore reactions for {raid_id}: {e}")
+                continue
+        
+        if restored_count > 0:
+            print(f"Restored reactions to {restored_count} raid(s)")
+        else:
+            print("No raids needed reaction restoration!")
+
+        print("Raid sync complete!")
     
     def load_raids(self):
         if self.raids_file.exists():
@@ -220,15 +314,13 @@ class RaidScheduler(commands.Cog):
             pass
 
     @commands.Cog.listener()
-    async def on_reaction_add(self, reaction, user):
-        if user.bot:
+    async def on_raw_reaction_add(self, payload):
+        if payload.user_id == self.bot.user.id:
             return
         
-        message_id = str(reaction.message.id)
         raid_id = None
-
         for rid, data in self.raids.items():
-            if data.get('message_id') == message_id:
+            if data.get("message_id") == str(payload.message_id):
                 raid_id = rid
                 break
         
@@ -236,9 +328,8 @@ class RaidScheduler(commands.Cog):
             return
         
         raid_data = self.raids[raid_id]
-        user_id = str(user.id)
-
-        emoji_id = reaction.emoji.id if hasattr(reaction.emoji, 'id') else None
+        emoji_id = payload.emoji.id
+        user_id = str(payload.user_id)
 
         emoji_to_role = {
             self.ESO_ROLES['Tank']: 'Tank',
@@ -249,45 +340,46 @@ class RaidScheduler(commands.Cog):
         }
 
         role = emoji_to_role.get(emoji_id)
+        channel = self.bot.get_channel(payload.channel_id)
+        message = await channel.fetch_message(payload.message_id)
+        guild = self.bot.get_guild(payload.guild_id)
+        member = guild.get_member(payload.user_id) or await guild.fetch_member(payload.user_id)
 
         if role is None and emoji_id == self.ESO_ROLES['Cancel']:
-            if user_id in raid_data['signups']:
-                del raid_data['signups'][user_id]
-                self.save_raids()
-                await self.update_raid_message(raid_id, raid_data)
+            raid_data['signups'].pop(user_id, None)
             if user_id in raid_data.get('reserves', []):
                 raid_data['reserves'].remove(user_id)
-                self.save_raids()
-                await self.update_raid_message(raid_id, raid_data)
             
-        elif role:
-            current_signups = len(raid_data['signups'])
-            max_players = raid_data['max_players']
-
-            comp = raid_data['composition']
-            current_role_count = sum(1 for r in raid_data['signups'].values() if r == role)
-            max_role_count = comp.get(role.lower() + 's', 999) if role != 'Flex' else 999
-
-            if current_signups >= max_players:
-                if user_id not in raid_data.get('reserves', []):
-                    if 'reserves' not in raid_data:
-                        raid_data['reserves'] = []
-                    raid_data['reserves'].append(user_id)
-                    self.save_raids()
-                    await self.update_raid_message(raid_id, raid_data)
-            elif role != 'Flex' and current_role_count >= max_role_count:
-                await user.send(f"The {role} slots are full for {raid_data['activity']} on {raid_data['datetime']}. Try signing up for another role")
-            else:
-                raid_data['signups'][user_id] = role
-                if user_id in raid_data.get('reserves', []):
-                    raid_data['reserves'].remove(user_id)
-                self.save_raids()
-                await self.update_raid_message(raid_id, raid_data)
+            for role_name in ['Tank', 'Healer', 'DPS', 'Flex']:
+                emoji = self.bot.get_emoji(self.ESO_ROLES[role_name])
+                if emoji:
+                    try:
+                        await message.remove_reaction(emoji, member)
+                    except NotFound:
+                        pass
         
-        try:
-            await reaction.remove(user)
-        except:
-            pass
+        elif role:
+            for other_role_nmae in ['Tank', 'Healer', 'DPS', 'Flex']:
+                if other_role_nmae != role:
+                    other_emoji = self.bot.get_emoji(self.ESO_ROLES[other_role_nmae])
+                    if other_emoji:
+                        try:
+                            await message.remove_reaction(other_emoji, member)
+                        except NotFound:
+                            pass
+            
+            raid_data['signups'][user_id] = role
+            if user_id in raid_data.get('reserves', []):
+                raid_data['reserves'].remove(user_id)
+        
+        if emoji_id in self.ESO_ROLES.values():
+            try:
+                await message.remove_reaction(payload.emoji, member)
+            except NotFound:
+                pass
+
+        self.save_raids()
+        await self.update_raid_message(raid_id, raid_data)
     
     @commands.command(name='listraids', help='List all upcoming raids')
     async def list_raids(self, ctx):
@@ -315,7 +407,7 @@ class RaidScheduler(commands.Cog):
 
             value = (
                 f"**Type:** {data['type']}\n"
-                f"**When:** {date_time.strftime('%B %d at %I:%M %p')}\n"
+                f"**When:** <t:{int(date_time.timestamp())}:F> (<t:{int(date_time.timestamp())}:R>)\n"
                 f"**Signups:** {len(data['signups'])}/{data['max_players']}\n"
                 f"**Leader:** <@{data['leader_id']}>"
             )
