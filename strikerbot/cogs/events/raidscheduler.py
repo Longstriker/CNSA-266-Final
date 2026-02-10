@@ -242,6 +242,9 @@ class RaidScheduler(commands.Cog):
             raid_type = 'Trial'
         elif raid_type_lower == 'dungeon':
             raid_type = 'Dungeon'
+            tanks = 1
+            healers = 1
+            dps = 2
         else:
             raid_type = 'PvP'
 
