@@ -237,17 +237,15 @@ class RaidScheduler(commands.Cog):
         if raid_type_lower not in ['trial', 'pvp', 'dungeon']:
             await ctx.reply('Raid type must be either trial, dungeon, or pvp (case-insensitive)', delete_after=5)
             return
-        
-        # if raid_type_lower == 'trial'
-        #     raid_type = 'Trial'
-        
-        # if raid_type_lower == 'pvp'
-        #     raid_type = 'PvP'
 
-        # if raid_type_lower == 'dungeon'
-        #     type_type = 'Dungeon'
+        if raid_type_lower == 'trial':
+            raid_type = 'Trial'
+        elif raid_type_lower == 'dungeon':
+            raid_type = 'Dungeon'
+        else:
+            raid_type = 'PvP'
 
-        raid_type = 'Trial' if raid_type_lower == 'trial' else 'PvP'
+        # raid_type = 'Trial' if raid_type_lower == 'trial' else 'PvP'
 
         try:
             date_time = datetime.strptime(f'{date} {time}', "%m/%d/%Y %H:%M")
