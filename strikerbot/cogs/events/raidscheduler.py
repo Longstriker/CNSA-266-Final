@@ -135,7 +135,12 @@ class RaidScheduler(commands.Cog):
         dps_emoji = self.bot.get_emoji(self.ESO_ROLES['DPS'])
         flex_emoji = self.bot.get_emoji(self.ESO_ROLES['Flex'])
 
-        color = discord.Color.red() if raid_type == 'PvP' else discord.Color.blue()
+        if raid_type == 'PvP'
+            color = discord.Color.red()
+        elif raid_type == 'Dungeon'
+            color = discord.Color.blue()
+        else:
+            color = discord.Color.green()
 
         embed = discord.Embed(
             title=f"{raid_data['type']}: {activity}",
