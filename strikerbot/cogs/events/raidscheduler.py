@@ -265,7 +265,7 @@ class RaidScheduler(commands.Cog):
         }
             
         embed = self.create_raid_embed(raid_id, raid_data)
-        message = await ctx.send(embed=embed)
+        message = await ctx.send(content='@everyone', embed=embed)
 
         await message.add_reaction(self.bot.get_emoji(self.ESO_ROLES['Tank']))
         await message.add_reaction(self.bot.get_emoji(self.ESO_ROLES['Healer']))
