@@ -15,21 +15,21 @@ class RaidScheduler(commands.Cog):
         'Cancel': 1469124791322808523,
     }
 
-    #TRIAL_TYPES = [
+    # TRIAL_TYPES = [
     #    'vAA', 'vHRC', 'vSO', 'vMoL', 'vHoF','vAS','vCR','vSS','vKA','vRG','vDSR',
     #    'vSE','vLC','vOC'
-    #]
+    # ]
 
-    #PVP_TYPES = [
+    # PVP_TYPES = [
     #    'Cyrodiil'
-    #]
+    # ]
 
-    #DUNGEON_TYPES = [
+    # DUNGEON_TYPES = [
     #    'nonDLC', 'vICP', 'vWGT', 'vCoS', 'vRoM', 'vBF', 'vFH', 'vFL', 'vSCP', 
     #    'vMoS', 'vMHK', 'vDoM', 'vFV', 'vLoM', 'vMF', 'vIR', 'vUG', 'vCT', 'vSG', 
     #    'vBDV', 'vTC', 'vDC', 'vRPB', 'vCA', 'vSR', 'vERE', 'vGD', 'vSH', 'vBS', 
     #    'vBV', 'vOP', 'vER', 'vLP', 'vBGF', 'vNC'
-    #]
+    # ]
 
     def __init__(self, bot):
         self.bot = bot
@@ -238,16 +238,16 @@ class RaidScheduler(commands.Cog):
             await ctx.reply('Raid type must be either trial, dungeon, or pvp (case-insensitive)', delete_after=5)
             return
         
-        if raid_type_lower == 'trial'
-            raid_type = 'Trial'
+        # if raid_type_lower == 'trial'
+        #     raid_type = 'Trial'
         
-        if raid_type_lower == 'pvp'
-            raid_type = 'PvP'
+        # if raid_type_lower == 'pvp'
+        #     raid_type = 'PvP'
 
-        if raid_type_lower == 'dungeon'
-            type_type = 'Dungeon'
+        # if raid_type_lower == 'dungeon'
+        #     type_type = 'Dungeon'
 
-        # raid_type = 'Trial' if raid_type_lower == 'trial' else 'PvP'
+        raid_type = 'Trial' if raid_type_lower == 'trial' else 'PvP'
 
         try:
             date_time = datetime.strptime(f'{date} {time}', "%m/%d/%Y %H:%M")
