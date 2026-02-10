@@ -15,13 +15,21 @@ class RaidScheduler(commands.Cog):
         'Cancel': 1469124791322808523,
     }
 
-    TRIAL_TYPES = [
-        'vAA', 'vHRC', 'vSO', 'vMoL', 'vHoF','vAS','vCR','vSS','vKA','vRG','vDSR','vSE','vLC','vOC'
-    ]
+    #TRIAL_TYPES = [
+    #    'vAA', 'vHRC', 'vSO', 'vMoL', 'vHoF','vAS','vCR','vSS','vKA','vRG','vDSR',
+    #    'vSE','vLC','vOC'
+    #]
 
-    PVP_TYPES = [
-        'Cyrodiil'
-    ]
+    #PVP_TYPES = [
+    #    'Cyrodiil'
+    #]
+
+    #DUNGEON_TYPES = [
+    #    'nonDLC', 'vICP', 'vWGT', 'vCoS', 'vRoM', 'vBF', 'vFH', 'vFL', 'vSCP', 
+    #    'vMoS', 'vMHK', 'vDoM', 'vFV', 'vLoM', 'vMF', 'vIR', 'vUG', 'vCT', 'vSG', 
+    #    'vBDV', 'vTC', 'vDC', 'vRPB', 'vCA', 'vSR', 'vERE', 'vGD', 'vSH', 'vBS', 
+    #    'vBV', 'vOP', 'vER', 'vLP', 'vBGF', 'vNC'
+    #]
 
     def __init__(self, bot):
         self.bot = bot
@@ -226,11 +234,20 @@ class RaidScheduler(commands.Cog):
         await ctx.message.delete(delay=1)
         
         raid_type_lower = raid_type.lower()
-        if raid_type_lower not in ['trial', 'pvp']:
-            await ctx.reply('Raid type must be either trial or pvp (case-insensitive)', delete_after=5)
+        if raid_type_lower not in ['trial', 'pvp', 'dungeon']:
+            await ctx.reply('Raid type must be either trial, dungeon, or pvp (case-insensitive)', delete_after=5)
             return
         
-        raid_type = 'Trial' if raid_type_lower == 'trial' else 'PvP'
+        if raid_type_lower == 'trial'
+            raid_type = 'Trial'
+        
+        if raid_type_lower == 'pvp'
+            raid_type = 'PvP'
+
+        if raid_type_lower == 'dungeon'
+            type_type = 'Dungeon'
+
+        # raid_type = 'Trial' if raid_type_lower == 'trial' else 'PvP'
 
         try:
             date_time = datetime.strptime(f'{date} {time}', "%m/%d/%Y %H:%M")
@@ -283,6 +300,8 @@ class RaidScheduler(commands.Cog):
         if isinstance(error, commands.BadArgument) or isinstance(error, commands.MissingRequiredArgument):
             await ctx.message.delete(delay=1)
             await ctx.reply("Invalid arguments. Usage `!createraid [Trial | PvP] [cyrodiil | vTrial] [DATE (MM/DD/YYYY)] [TIME [HH:SS]] [# TANKS] [# HEALERS] [# DPS]`", delete_after=15) 
+        else
+            raise error
 
     async def update_raid_message(self, raid_id: str, raid_data: dict):
         try:
