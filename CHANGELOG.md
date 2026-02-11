@@ -27,3 +27,9 @@
 
 - Inital Raid Scheduler
   - Currently can do preplanned comps of varying number of tanks / dps / healers
+
+## 2026-02-10 - 1 Hour
+
+- Added Dungeon option for activity type
+
+- Updated CICD
