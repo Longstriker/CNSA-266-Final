@@ -366,22 +366,31 @@ class RaidScheduler(commands.Cog):
         if payload.user_id == self.bot.user.id:
             return
 
+        print(f"[DEBUG] reaction add: emoji={payload.emoji} id={payload.emoji.id} msg={payload.message_id}")
+
         raid_id = None
         for rid, data in self.raids.items():
             if data.get("message_id") == str(payload.message_id):
                 raid_id = rid
                 break
 
+        print(f"[DEBUG] matched raid_id={raid_id}")
+
         if not raid_id:
             return
 
         emoji_id = payload.emoji.id
-        role_emoji_ids = {
-            self.ESO_ROLES['Tank'],
-            self.ESO_ROLES['Healer'],
-            self.ESO_ROLES['DPS'],
-            self.ESO_ROLES['Flex'],
+        print(f"[DEBUG] emoji_id={emoji_id}, ESO_ROLES={self.ESO_ROLES}")
+
+        emoji_to_role = {
+            self.ESO_ROLES['Tank']: 'Tank',
+            self.ESO_ROLES['Healer']: 'Healer',
+            self.ESO_ROLES['DPS']: 'DPS',
+            self.ESO_ROLES['Flex']: 'Flex',
+            self.ESO_ROLES['Cancel']: None
         }
+        
+        print(f"[DEBUG] emoji_id in emoji_to_role: {emoji_id in emoji_to_role}")
 
         if emoji_id not in role_emoji_ids:
             return
