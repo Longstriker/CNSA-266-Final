@@ -349,9 +349,20 @@ class RaidScheduler(commands.Cog):
                     except NotFound:
                         pass
 
-            raid_data['signups'][user_id] = role
+            raid_data['signups'].pop(user_id, None)
             if user_id in raid_data.get('reserves', []):
                 raid_data['reserves'].remove(user_id)
+
+            comp = raid_data['composition']
+            role_key = role.lower() + 's'
+            cap = None if role == 'Flex' else comp.get(role_key)
+            current_count = sum(1 for r in raid_data['signups'].values() if r == role)
+
+            if cap is not None and current_count >= cap:
+                if user_id not in raid_data.get('reserves', []):
+                    raid_data['reserves'].append(user_id)
+            else:
+                raid_data['signups'][user_id] = role
 
         try:
             await message.remove_reaction(payload.emoji, member)
