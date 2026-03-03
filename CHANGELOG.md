@@ -34,9 +34,11 @@
 
 - Updated CICD
 
-## 2026-03-03 - 2 Hours
+## 2026-03-03 - 4 Hours
 
 - Removed embeds from moderation commands
 
 - Added Logging functionality
   - Most moderator actions logged to hard coded channel (this is my application)
+
+- Actual enforce player count in raid embeds
