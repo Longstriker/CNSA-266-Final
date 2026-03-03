@@ -23,13 +23,19 @@ class RaidScheduler(commands.Cog):
         self.raids = self.load_raids()
         self._reactions_restored = False
 
+    def _get_emojis(self) -> dict:
+        return {
+            role: self.bot.get_emoji(emoji_id)
+            for role, emoji_id in self.ESO_ROLES.items()
+        }
+
     @commands.Cog.listener()
     async def on_ready(self):
         if self._reactions_restored:
             return
 
         self._reactions_restored = True
-        
+
         print("Syncing existing raids and reactions...")
         restored_count = 0
 
@@ -47,9 +53,6 @@ class RaidScheduler(commands.Cog):
 
                 message = await channel.fetch_message(int(message_id))
 
-                synced_signups = {}
-                canceled_users = set()
-                
                 emoji_to_role = {
                     self.ESO_ROLES['Tank']: 'Tank',
                     self.ESO_ROLES['Healer']: 'Healer',
@@ -57,64 +60,53 @@ class RaidScheduler(commands.Cog):
                     self.ESO_ROLES['Flex']: 'Flex',
                 }
 
-
+                canceled_users = set()
                 for reaction in message.reactions:
                     emoji_id = reaction.emoji.id if hasattr(reaction.emoji, 'id') else None
-
                     if emoji_id == self.ESO_ROLES['Cancel']:
                         async for user in reaction.users():
                             if not user.bot:
                                 canceled_users.add(str(user.id))
-                    
-                    elif emoji_id in emoji_to_role:
+
+                synced_signups = {}
+                for reaction in message.reactions:
+                    emoji_id = reaction.emoji.id if hasattr(reaction.emoji, 'id') else None
+                    if emoji_id in emoji_to_role:
                         role = emoji_to_role[emoji_id]
                         async for user in reaction.users():
                             if not user.bot:
                                 user_id = str(user.id)
                                 if user_id not in canceled_users:
                                     if user_id in synced_signups:
-                                        print(f"warning: User {user_id} has multiple roles in raid {raid_id}; overwrting with {role}")
+                                        print(f"warning: User {user_id} has multiple roles in raid {raid_id}; overwriting with {role}")
                                     synced_signups[user_id] = role
 
                 if synced_signups != raid_data.get('signups', {}):
                     raid_data['signups'] = synced_signups
                     self.save_raids()
                     await self.update_raid_message(raid_id, raid_data)
-                    print(f"Synced {len(synced_signups)} signups(s) for raid {raid_id}")
-                
+                    print(f"Synced {len(synced_signups)} signup(s) for raid {raid_id}")
 
                 await message.clear_reactions()
 
-                tank_emoji = self.bot.get_emoji(self.ESO_ROLES['Tank'])
-                healer_emoji = self.bot.get_emoji(self.ESO_ROLES['Healer'])
-                dps_emoji = self.bot.get_emoji(self.ESO_ROLES['DPS'])
-                flex_emoji = self.bot.get_emoji(self.ESO_ROLES['Flex'])
-                cancel_emoji = self.bot.get_emoji(self.ESO_ROLES['Cancel'])
-                    
-                if tank_emoji:
-                    await message.add_reaction(tank_emoji)
-                if healer_emoji:
-                    await message.add_reaction(healer_emoji)
-                if dps_emoji:
-                    await message.add_reaction(dps_emoji)
-                if flex_emoji:
-                    await message.add_reaction(flex_emoji)
-                if cancel_emoji:
-                    await message.add_reaction(cancel_emoji)
-                    
+                emojis = self._get_emojis()
+                for role in ['Tank', 'Healer', 'DPS', 'Flex', 'Cancel']:
+                    if emojis[role]:
+                        await message.add_reaction(emojis[role])
+
                 restored_count += 1
 
             except Exception as e:
                 print(f"Could not restore reactions for {raid_id}: {e}")
                 continue
-        
+
         if restored_count > 0:
             print(f"Restored reactions to {restored_count} raid(s)")
         else:
             print("No raids needed reaction restoration!")
 
         print("Raid sync complete!")
-    
+
     def load_raids(self):
         if self.raids_file.exists():
             with open(self.raids_file, 'r') as f:
@@ -124,16 +116,17 @@ class RaidScheduler(commands.Cog):
     def save_raids(self):
         with open(self.raids_file, 'w') as f:
             json.dump(self.raids, f, indent=2)
-    
+
     def create_raid_embed(self, raid_id: str, raid_data: dict) -> discord.Embed:
         raid_type = raid_data['type']
         activity = raid_data['activity']
         date_time = datetime.fromisoformat(raid_data['datetime'])
 
-        tank_emoji = self.bot.get_emoji(self.ESO_ROLES['Tank'])
-        healer_emoji = self.bot.get_emoji(self.ESO_ROLES['Healer'])
-        dps_emoji = self.bot.get_emoji(self.ESO_ROLES['DPS'])
-        flex_emoji = self.bot.get_emoji(self.ESO_ROLES['Flex'])
+        emojis = self._get_emojis()
+        tank_emoji = emojis['Tank']
+        healer_emoji = emojis['Healer']
+        dps_emoji = emojis['DPS']
+        flex_emoji = emojis['Flex']
 
         if raid_type == 'PvP':
             color = discord.Color.red()
@@ -189,21 +182,21 @@ class RaidScheduler(commands.Cog):
                 roster_text += f"{dps_emoji} **DPS** ({len(dps)}/{comp['dps']})\n" + "\n".join(dps) + "\n\n"
             if flex:
                 roster_text += f"{flex_emoji} **Flex** ({len(flex)})\n" + "\n".join(flex) + "\n\n"
-            
+
             if roster_text:
                 embed.add_field(
                     name="Signed Up",
                     value=roster_text.strip(),
                     inline=False
                 )
-        
+
         else:
             embed.add_field(
                 name="Signed Up",
                 value="*No Signups yet*",
                 inline=False
             )
-        
+
         reserves = raid_data.get('reserves', [])
         if reserves:
             reserve_text = "\n".join(f"<@{uid}>" for uid in reserves)
@@ -212,7 +205,7 @@ class RaidScheduler(commands.Cog):
                 value=reserve_text,
                 inline=False
             )
-        
+
         embed.set_footer(text=f"Raid ID: {raid_id} | React below to signup!")
 
         return embed
@@ -221,7 +214,7 @@ class RaidScheduler(commands.Cog):
     async def create_raid(self, ctx, raid_type: str, activity: str, date: str, time: str,
                           tanks: int = 2, healers: int = 2, dps: int = 8):
         await ctx.message.delete(delay=1)
-        
+
         raid_type_lower = raid_type.lower()
         if raid_type_lower not in ['trial', 'pvp', 'dungeon']:
             await ctx.reply('Raid type must be either trial, dungeon, or pvp (case-insensitive)', delete_after=5)
@@ -243,11 +236,11 @@ class RaidScheduler(commands.Cog):
             if date_time < datetime.now():
                 await ctx.reply("Cannot create a raid in the past!", delete_after=5)
                 return
-        
+
         except ValueError:
-            await ctx.reply("Invalid date/time format. Use MM/DD/YYYY for date and HH:mm for time.", delete_after=5)
+            await ctx.reply("Invalid date/time format. Use MM/DD/YYYY for date and HH:MM for time.", delete_after=5)
             return
-        
+
         raid_id = str(uuid.uuid4())[:8]
 
         max_players = tanks + healers + dps
@@ -268,26 +261,25 @@ class RaidScheduler(commands.Cog):
             'channel_id': str(ctx.channel.id),
             'message_id': None
         }
-            
+
         embed = self.create_raid_embed(raid_id, raid_data)
         message = await ctx.send(content='@everyone', embed=embed)
 
-        await message.add_reaction(self.bot.get_emoji(self.ESO_ROLES['Tank']))
-        await message.add_reaction(self.bot.get_emoji(self.ESO_ROLES['Healer']))
-        await message.add_reaction(self.bot.get_emoji(self.ESO_ROLES['DPS']))
-        await message.add_reaction(self.bot.get_emoji(self.ESO_ROLES['Flex']))
-        await message.add_reaction(self.bot.get_emoji(self.ESO_ROLES['Cancel']))
+        emojis = self._get_emojis()
+        for role in ['Tank', 'Healer', 'DPS', 'Flex', 'Cancel']:
+            if emojis[role]:
+                await message.add_reaction(emojis[role])
 
         raid_data['message_id'] = str(message.id)
 
         self.raids[raid_id] = raid_data
         self.save_raids()
-    
+
     @create_raid.error
     async def create_raid_error(self, ctx, error):
         if isinstance(error, commands.BadArgument) or isinstance(error, commands.MissingRequiredArgument):
             await ctx.message.delete(delay=1)
-            await ctx.reply("Invalid arguments. Usage `!createraid [Trial | PvP | Dungeon] [EventName] [DATE (MM/DD/YYYY)] [TIME [HH:SS]] [# TANKS] [# HEALERS] [# DPS]`", 
+            await ctx.reply("Invalid arguments. Usage `!createraid [Trial | PvP | Dungeon] [EventName] [DATE (MM/DD/YYYY)] [TIME (HH:MM)] [# TANKS] [# HEALERS] [# DPS]`",
                             delete_after=15)
 
     async def update_raid_message(self, raid_id: str, raid_data: dict):
@@ -297,23 +289,23 @@ class RaidScheduler(commands.Cog):
                 message = await channel.fetch_message(int(raid_data['message_id']))
                 embed = self.create_raid_embed(raid_id, raid_data)
                 await message.edit(embed=embed)
-        except:
-            pass
+        except Exception as e:
+            print(f"Failed to update raid message for {raid_id}: {e}")
 
     @commands.Cog.listener()
     async def on_raw_reaction_add(self, payload):
         if payload.user_id == self.bot.user.id:
             return
-        
+
         raid_id = None
         for rid, data in self.raids.items():
             if data.get("message_id") == str(payload.message_id):
                 raid_id = rid
                 break
-        
+
         if not raid_id:
             return
-        
+
         raid_data = self.raids[raid_id]
         emoji_id = payload.emoji.id
         user_id = str(payload.user_id)
@@ -326,48 +318,82 @@ class RaidScheduler(commands.Cog):
             self.ESO_ROLES['Cancel']: None
         }
 
-        role = emoji_to_role.get(emoji_id)
+        if emoji_id not in emoji_to_role:
+            return
+
+        role = emoji_to_role[emoji_id]
         channel = self.bot.get_channel(payload.channel_id)
         message = await channel.fetch_message(payload.message_id)
         guild = self.bot.get_guild(payload.guild_id)
         member = guild.get_member(payload.user_id) or await guild.fetch_member(payload.user_id)
 
-        if role is None and emoji_id == self.ESO_ROLES['Cancel']:
+        emojis = self._get_emojis()
+
+        if role is None:
             raid_data['signups'].pop(user_id, None)
             if user_id in raid_data.get('reserves', []):
                 raid_data['reserves'].remove(user_id)
-            
+
             for role_name in ['Tank', 'Healer', 'DPS', 'Flex']:
-                emoji = self.bot.get_emoji(self.ESO_ROLES[role_name])
-                if emoji:
+                if emojis[role_name]:
                     try:
-                        await message.remove_reaction(emoji, member)
+                        await message.remove_reaction(emojis[role_name], member)
                     except NotFound:
                         pass
-        
-        elif role:
-            for other_role_nmae in ['Tank', 'Healer', 'DPS', 'Flex']:
-                if other_role_nmae != role:
-                    other_emoji = self.bot.get_emoji(self.ESO_ROLES[other_role_nmae])
-                    if other_emoji:
-                        try:
-                            await message.remove_reaction(other_emoji, member)
-                        except NotFound:
-                            pass
-            
+
+        else:
+            for other_role_name in ['Tank', 'Healer', 'DPS', 'Flex']:
+                if other_role_name != role and emojis[other_role_name]:
+                    try:
+                        await message.remove_reaction(emojis[other_role_name], member)
+                    except NotFound:
+                        pass
+
             raid_data['signups'][user_id] = role
             if user_id in raid_data.get('reserves', []):
                 raid_data['reserves'].remove(user_id)
-        
-        if emoji_id in self.ESO_ROLES.values():
-            try:
-                await message.remove_reaction(payload.emoji, member)
-            except NotFound:
-                pass
+
+        try:
+            await message.remove_reaction(payload.emoji, member)
+        except NotFound:
+            pass
 
         self.save_raids()
         await self.update_raid_message(raid_id, raid_data)
-    
+
+    @commands.Cog.listener()
+    async def on_raw_reaction_remove(self, payload):
+        if payload.user_id == self.bot.user.id:
+            return
+
+        raid_id = None
+        for rid, data in self.raids.items():
+            if data.get("message_id") == str(payload.message_id):
+                raid_id = rid
+                break
+
+        if not raid_id:
+            return
+
+        emoji_id = payload.emoji.id
+        role_emoji_ids = {
+            self.ESO_ROLES['Tank'],
+            self.ESO_ROLES['Healer'],
+            self.ESO_ROLES['DPS'],
+            self.ESO_ROLES['Flex'],
+        }
+
+        if emoji_id not in role_emoji_ids:
+            return
+
+        raid_data = self.raids[raid_id]
+        user_id = str(payload.user_id)
+
+        if raid_data['signups'].get(user_id) is not None:
+            raid_data['signups'].pop(user_id, None)
+            self.save_raids()
+            await self.update_raid_message(raid_id, raid_data)
+
     @commands.command(name='listraids', help='List all upcoming raids')
     async def list_raids(self, ctx):
         await ctx.message.delete(delay=1)
@@ -375,7 +401,7 @@ class RaidScheduler(commands.Cog):
         if not self.raids:
             await ctx.reply("No raids scheduled", delete_after=5)
             return
-        
+
         embed = discord.Embed(
             title="Upcoming Raids",
             color=discord.Color.gold()
@@ -398,42 +424,42 @@ class RaidScheduler(commands.Cog):
                 f"**Signups:** {len(data['signups'])}/{data['max_players']}\n"
                 f"**Leader:** <@{data['leader_id']}>"
             )
-            
+
             embed.add_field(
                 name=f"{raid_id}: {data['activity']}",
                 value=value,
                 inline=False
             )
-        
+
         await ctx.reply(embed=embed, delete_after=10)
-    
+
     @commands.command(name='deleteraid', help='Delete a raid (leader only)')
     async def delete_raid(self, ctx, raid_id: str):
         await ctx.message.delete(delay=1)
-        
+
         if raid_id not in self.raids:
             await ctx.reply(f'Raid {raid_id} not found')
             return
-        
+
         raid_data = self.raids[raid_id]
-        
+
         if str(ctx.author.id) != raid_data['leader_id'] and not ctx.author.guild_permissions.administrator:
             await ctx.reply("Only the raid leader or administrators can delete this raid!", delete_after=5)
             return
-        
+
         try:
             channel = self.bot.get_channel(int(raid_data['channel_id']))
             if channel:
                 message = await channel.fetch_message(int(raid_data['message_id']))
                 await message.delete()
-        except:
-            pass
+        except Exception as e:
+            print(f"Failed to delete raid message for {raid_id}: {e}")
 
         del self.raids[raid_id]
         self.save_raids()
 
         await ctx.reply(f"Raid `{raid_id}` has been deleted", delete_after=120)
-    
+
     @commands.command(name='debugemoji')
     async def debug_emoji(self, ctx):
         for role_name, emoji_id in self.ESO_ROLES.items():
