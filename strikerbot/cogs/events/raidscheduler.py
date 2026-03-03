@@ -354,8 +354,8 @@ class RaidScheduler(commands.Cog):
                 raid_data['reserves'].remove(user_id)
 
             comp = raid_data['composition']
-            role_key = role.lower() + 's'
-            cap = None if role == 'Flex' else comp.get(role_key)
+            role_key_map = {'Tank': 'tanks', 'Healer': 'healers', 'DPS': 'dps'}
+            cap = None if role == 'Flex' else comp.get(role_key_map.get(role))
             current_count = sum(1 for r in raid_data['signups'].values() if r == role)
 
             if cap is not None and current_count >= cap:
