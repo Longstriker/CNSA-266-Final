@@ -20,21 +20,8 @@ class Kick(commands.Cog):
             return
         
         await member.kick(reason=reason)
-
-        embed = discord.Embed(
-            title='Member Kicked',
-            description=f'{member.mention} has been kicked',
-            color=discord.Color.red()
-        )
-
-        embed.set_thumbnail(url=member.display_avatar.url)
-        embed.add_field(name="ID", value=member.id)
-        embed.add_field(name="Moderator", value=ctx.author.mention)
-
-        if reason != 'No reason provided':
-            embed.add_field(name="Reason", value=reason)
-
-        await ctx.send(embed=embed)
+        self.bot.dispatch("mod_kick", ctx.guild, member, ctx.author, reason)
+        await ctx.reply(f"{member} has been kicked!", delete_after=5)
 
     @kick.error
     async def kick_error(self, ctx, error):

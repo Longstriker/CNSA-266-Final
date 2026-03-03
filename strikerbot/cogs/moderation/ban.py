@@ -20,37 +20,23 @@ class Ban(commands.Cog):
             return
 
         await member.ban(reason=reason)
-
-        embed = discord.Embed(
-            title='Member Banned',
-            description=f'{member.mention} has been banned',
-            color=discord.Color.red()
-        )
-
-        embed.set_thumbnail(url=member.display_avatar.url)
-        embed.add_field(name="ID", value=member.id)
-        embed.add_field(name="Moderator", value=ctx.author.mention)
-        
-        if reason != 'No reason provided':
-            embed.add_field(name="Reason", value=reason)
-
-        await ctx.send(embed=embed)    
+        self.bot.dispatch("mod_ban", ctx.guild, member, ctx.author, reason)
+        await ctx.reply(f"{member} has been banned!", delete_after=5)
 
     @commands.command(name='unban', help='Unban a user')
     @commands.has_permissions(ban_members=True)
     async def unban(self, ctx, *, member_id: int):
         user = await self.bot.fetch_user(member_id)
         await ctx.message.delete(delay=1)
+        try:
+            await ctx.guild.fetch_ban(user)
+        except discord.NotFound:
+            await ctx.reply(f"{user} is not banned.", delete_after=5)
+            return
+
         await ctx.guild.unban(user)
-
-
-        embed = discord.Embed(
-            title=f'Member Unbanned',
-            description=f'{user.mention} has been ubanned',
-            color=discord.Color.green()
-        )
-
-        await ctx.reply(embed=embed)
+        self.bot.dispatch("mod_unban", ctx.guild, user, ctx.author)
+        await ctx.reply(f"{user} has been unbanned.", delete_after=5)
     
     @ban.error
     @unban.error

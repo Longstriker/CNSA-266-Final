@@ -25,22 +25,7 @@ class Timeout(commands.Cog):
             return
 
         await member.timeout(datetime.timedelta(seconds=seconds), reason=reason)
-
-        embed = discord.Embed(
-            title='Member Timed Out',
-            description=f'{member.mention} has been timed out',
-            color=discord.Color.orange()
-        )
-
-        embed.set_thumbnail(url=member.display_avatar.url)
-        embed.add_field(name="Length", value=datetime.timedelta(seconds=seconds), inline=True)
-        embed.add_field(name="ID", value=member.id)
-        embed.add_field(name="Moderator", value=ctx.author.mention)
-
-        if reason != 'No reason provided':
-            embed.add_field(name="Reason", value=reason)
-
-        await ctx.send(embed=embed)
+        await ctx.reply(f"{member} has been timed out for {seconds} seconds!", delete_after=5)
 
     @commands.command(name="untimeout", help='Removes the timeout from the specified user')
     @commands.has_permissions(moderate_members=True)
@@ -53,18 +38,7 @@ class Timeout(commands.Cog):
             return
         
         await member.timeout(None, reason=reason)
-
-        embed = discord.Embed(
-            title='Member Untimed Out',
-            description=f'{member.mention} has been untimed out',
-            color=discord.Color.green()
-        )
-
-        embed.set_thumbnail(url=member.display_avatar.url)
-        embed.add_field(name="ID", value=member.id)
-        embed.add_field(name="Moderator", value=ctx.author.mention)
-
-        await ctx.send(embed=embed)
+        await ctx.reply(f"{member} has been untimed out!", delete_after=5)
 
     @timeout.error
     @untimeout.error
